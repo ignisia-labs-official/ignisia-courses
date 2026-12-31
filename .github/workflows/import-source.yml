@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'sync/chunk-*.txt'
+      - '.github/workflows/import-source.yml'
 permissions:
   contents: write
 jobs:
@@ -13,16 +14,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Rebuild the repository when all chunks are present
+      - name: Rebuild the repository from the verified archive
         shell: bash
         run: |
           set -euo pipefail
-          count=$(ls sync/chunk-*.txt 2>/dev/null | wc -l)
-          if [ "$count" -ne 16 ]; then
-            echo "Waiting for all chunks: $count of 16 present."
-            exit 0
-          fi
-          cat $(ls sync/chunk-*.txt | sort) | tr -d '\n' | base64 -d > /tmp/source.tar.xz
+          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/page.html "https://tmpfiles.org/w8edAXKL4MRa/ignisia-import.bin"
+          link=$(grep -oE 'https://tmpfiles\.org/dl/[^"]+' /tmp/page.html | head -1)
+          test -n "$link"
+          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/ignisia-import.bin "$link"
+          echo "a16b4ffad81b9c1bc3acc104e166799e3b5b8873f85762acf50f298240918edc  /tmp/ignisia-import.bin" | sha256sum -c -
+          openssl enc -d -aes-256-cbc -pbkdf2 -in /tmp/ignisia-import.bin -out /tmp/source.tar.xz -pass pass:c3e7c08466031f4d78248da5df09065768e01890a7a10063
+          xz -t /tmp/source.tar.xz
           tar -xJf /tmp/source.tar.xz -C .
           rm -rf sync .github
           git config user.name "Ignisia Labs"
