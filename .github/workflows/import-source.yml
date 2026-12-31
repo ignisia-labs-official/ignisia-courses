@@ -1,0 +1,33 @@
+name: Import source
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sync/chunk-*.txt'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild the repository when all chunks are present
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=$(ls sync/chunk-*.txt 2>/dev/null | wc -l)
+          if [ "$count" -ne 16 ]; then
+            echo "Waiting for all chunks: $count of 16 present."
+            exit 0
+          fi
+          cat $(ls sync/chunk-*.txt | sort) | tr -d '\n' | base64 -d > /tmp/source.tar.xz
+          tar -xJf /tmp/source.tar.xz -C .
+          rm -rf sync .github
+          git config user.name "Ignisia Labs"
+          git config user.email "ignisia@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Import Ignisia Courses source, research, templates and score log"
+          git push origin HEAD:main
