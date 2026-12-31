@@ -1,0 +1,62 @@
+---
+import '@fontsource-variable/manrope';
+import '../styles/global.css';
+import Mark from '../components/Mark.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const fullTitle = title === 'Ignisia Courses' ? title : `${title} | Ignisia Courses`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light only" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-row">
+        <a class="brand" href="/" aria-label="Ignisia Courses home">
+          <Mark size={36} />
+          <span class="brand-text">
+            <span class="brand-name">Ignisia Courses</span>
+            <span class="brand-sub">Real skills. Built by doing.</span>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="/#courses">All courses</a>
+          <a href="/#how-it-works">How it works</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <div id="copy-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <footer class="site-footer">
+      <div class="shell footer-row">
+        <div class="footer-brand">
+          <Mark size={28} />
+          <p><strong>Ignisia Courses</strong><br />a product of Ignisia Labs</p>
+        </div>
+        <p class="footer-note">Built with Astro. No accounts, no tracking, no analytics. Your progress stays in this browser.</p>
+      </div>
+    </footer>
+    <script is:inline>
+      // Progress is stored only in this browser. No network calls.
+      window.IGNISIA_STORAGE_PREFIX = 'ignisia-progress:';
+    </script>
+  </body>
+</html>

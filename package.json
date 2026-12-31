@@ -1,0 +1,20 @@
+{
+  "name": "ignisia-courses",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ignisia Courses: a library of real, interactive courses for Ignisia Labs.",
+  "scripts": {
+    "dev": "astro dev --host 0.0.0.0 --port 3000",
+    "build": "astro build",
+    "preview": "astro preview --host 0.0.0.0 --port 3000",
+    "check": "astro check",
+    "validate": "node scripts/validate-courses.mjs",
+    "verify": "node scripts/validate-courses.mjs && astro build"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.5",
+    "astro": "^5.13.0",
+    "marked": "^16.1.1"
+  }
+}
